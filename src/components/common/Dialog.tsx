@@ -25,7 +25,7 @@ export default function Dialog({
   children,
 }: Props) {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel ?? onConfirm}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
           {title && <Text style={[typography.h3, styles.title]}>{title}</Text>}

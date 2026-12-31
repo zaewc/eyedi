@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
@@ -21,7 +21,7 @@ export default function TermsScreen() {
 
   const allChecked = tos.length > 0 && tos.every((t) => checked[t.tosId]);
   const requiredChecked = useMemo(
-    () => tos.filter((t) => t.required).every((t) => checked[t.tosId]),
+    () => tos.length > 0 && tos.every((t) => !t.required || checked[t.tosId]),
     [tos, checked],
   );
 
@@ -37,15 +37,19 @@ export default function TermsScreen() {
       <ScrollView contentContainerStyle={styles.body}>
         <Text style={styles.heading}>서비스 이용을 위해{'\n'}약관에 동의해 주세요.</Text>
 
-        <Pressable style={styles.allRow} onPress={toggleAll}>
-          <CheckBox checked={allChecked} />
-          <Text style={styles.allText}>약관 전체 동의</Text>
-        </Pressable>
+        {tos.length === 0 ? (
+          <ActivityIndicator color={colors.primary} accessibilityLabel="약관 불러오는 중" />
+        ) : (
+          <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: allChecked }} style={styles.allRow} onPress={toggleAll}>
+            <CheckBox checked={allChecked} />
+            <Text style={styles.allText}>약관 전체 동의</Text>
+          </Pressable>
+        )}
 
         <View style={styles.divider} />
 
         {tos.map((t) => (
-          <Pressable key={t.tosId} style={styles.row} onPress={() => toggle(t.tosId)}>
+          <Pressable key={t.tosId} accessibilityRole="checkbox" accessibilityState={{ checked: !!checked[t.tosId] }} style={styles.row} onPress={() => toggle(t.tosId)}>
             <CheckBox checked={!!checked[t.tosId]} />
             <Text style={styles.rowText}>{t.title}</Text>
             <Text style={styles.chevron}>›</Text>

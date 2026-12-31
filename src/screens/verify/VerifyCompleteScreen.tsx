@@ -1,16 +1,17 @@
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootStackParamList } from '@/navigation/types';
 import { Button } from '@/components/common';
 import { colors, fonts, radius, spacing } from '@/theme';
+import VerificationPhoto from './VerificationPhoto';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'VerifyComplete'>;
 type Rt = RouteProp<RootStackParamList, 'VerifyComplete'>;
 
-const samplePhoto = require('../../../assets/img/sample_img.jpg');
+const web = Platform.OS === 'web';
 
 function nowStr(): string {
   const d = new Date();
@@ -29,19 +30,21 @@ export default function VerifyCompleteScreen() {
         <View style={styles.checkCircle}>
           <Text style={styles.checkMark}>✓</Text>
         </View>
-        <Text style={styles.title}>신원 확인 완료</Text>
-        <Text style={styles.sub}>진위확인된 신원정보가 제공되었습니다.</Text>
+        <Text style={styles.title}>{web ? '신원 확인 체험 완료' : '신원 확인 완료'}</Text>
+        <Text style={styles.sub}>
+          {web ? '견본 정보만 표시되며 실제 인증은 진행되지 않습니다.' : '진위확인된 신원정보가 제공되었습니다.'}
+        </Text>
 
         <View style={styles.card}>
           <View style={styles.badgeRow}>
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>진위확인됨</Text>
+              <Text style={styles.badgeText}>{web ? '데모' : '진위확인됨'}</Text>
             </View>
           </View>
 
           {photo && (
             <View style={styles.photoWrap}>
-              <Image source={samplePhoto} style={styles.photo} resizeMode="cover" />
+              <VerificationPhoto />
             </View>
           )}
 
@@ -94,7 +97,7 @@ const styles = StyleSheet.create({
   },
   checkMark: { color: '#fff', fontSize: 40, lineHeight: 44, fontFamily: fonts.bold },
   title: { fontFamily: fonts.bold, fontSize: 22, color: colors.text },
-  sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.textSecondary, marginTop: 6, marginBottom: spacing.lg },
+  sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.textSecondary, marginTop: 6, marginBottom: spacing.lg, textAlign: 'center' },
   card: {
     width: '100%',
     backgroundColor: colors.background,
@@ -109,9 +112,8 @@ const styles = StyleSheet.create({
   },
   badgeRow: { alignSelf: 'stretch', alignItems: 'flex-end' },
   badge: { backgroundColor: '#E7F6EE', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
-  badgeText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.success },
+  badgeText: { fontFamily: fonts.semibold, fontSize: 12, color: web ? '#00683B' : colors.success },
   photoWrap: { marginTop: spacing.sm },
-  photo: { width: 96, height: 122, borderRadius: 6, borderWidth: 1, borderColor: colors.border },
   name: { fontFamily: fonts.bold, fontSize: 22, color: colors.text, marginTop: spacing.md },
   rows: { alignSelf: 'stretch', marginTop: spacing.md },
   row: {
@@ -131,7 +133,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
-  metaLabel: { fontFamily: fonts.regular, fontSize: 13, color: colors.textTertiary },
+  metaLabel: { fontFamily: fonts.regular, fontSize: 13, color: web ? colors.textSecondary : colors.textTertiary },
   metaValue: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text, flex: 1, textAlign: 'right', marginLeft: spacing.md },
   footer: { padding: spacing.lg, backgroundColor: colors.surface },
 });

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import QRCode from 'react-native-qrcode-svg';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -9,61 +9,30 @@ import { Header, Screen } from '@/components/common';
 import Taegeuk from '@/components/Taegeuk';
 import { colors, fonts, radius, spacing } from '@/theme';
 import { useWalletStore } from '@/data/store/walletStore';
-import { VpvService } from '@/data/services/vpvService';
-import { vcTypeName, VerifiablePresentation } from '@/types';
+import { usePresentationQr } from './usePresentationQr';
+import { vcTypeName } from '@/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'PresentQR'>;
 type Rt = RouteProp<RootStackParamList, 'PresentQR'>;
 
-const REFRESH_SEC = 30;
+const web = Platform.OS === 'web';
 
 export default function PresentQRScreen() {
   const navigation = useNavigation<Nav>();
   const { vcId } = useRoute<Rt>().params;
   const id = useWalletStore((s) => s.getId(vcId));
-  const [payload, setPayload] = useState<string | null>(null);
-  const [countdown, setCountdown] = useState(REFRESH_SEC);
-
-  const regenerate = async () => {
-    if (!id) return;
-    const vp: VerifiablePresentation = {
-      trxCode: `CPM-${Date.now()}`,
-      vcId: id.vcId,
-      vcType: id.vcType,
-      disclosedClaims: {
-        name: (id as any).name ?? '',
-        birthday: (id as any).birthday ?? (id as any).birth ?? '',
-      },
-      createdAt: new Date().toISOString(),
-    };
-    const p = await VpvService.createPresentationPayload(vp);
-    setPayload(p);
-    setCountdown(REFRESH_SEC);
-  };
-
-  useEffect(() => {
-    regenerate();
-    const t = setInterval(() => {
-      setCountdown((c) => {
-        if (c <= 1) {
-          regenerate();
-          return REFRESH_SEC;
-        }
-        return c - 1;
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [vcId]);
-
-  const holder = (id as any)?.name as string | undefined;
+  const { payload, left } = usePresentationQr(id, false);
+  const holder = id?.name;
 
   return (
     <Screen background={colors.surface}>
       <LinearGradient colors={[colors.primaryDark, colors.primary]} style={StyleSheet.absoluteFill} />
       <Header title="본인확인 QR" onBack={() => navigation.goBack()} light />
-      <View style={styles.body}>
+      <ScrollView contentContainerStyle={styles.body}>
         <Text style={styles.title}>{id ? vcTypeName(id.vcType) : ''}</Text>
-        <Text style={styles.subtitle}>검증 기관에 QR 코드를 보여주세요</Text>
+        <Text style={styles.subtitle}>
+          {web ? '체험용 QR은 실제 본인확인에 사용할 수 없습니다.' : '검증 기관에 QR 코드를 보여주세요'}
+        </Text>
 
         <View style={styles.qrCard}>
           <View style={styles.qrHeader}>
@@ -87,20 +56,20 @@ export default function PresentQRScreen() {
 
           <View style={styles.timerRow}>
             <View style={styles.timerDot} />
-            <Text style={styles.timer}>{countdown}초 후 자동 갱신</Text>
+            <Text style={styles.timer}>{left}초 후 자동 갱신</Text>
           </View>
         </View>
 
         <Text style={styles.notice}>
           QR 코드는 보안을 위해 주기적으로 갱신됩니다.{'\n'}화면 캡처·전송에 유의하세요.
         </Text>
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, alignItems: 'center', paddingTop: spacing.lg, paddingHorizontal: spacing.lg },
+  body: { flexGrow: 1, paddingBottom: spacing.lg, alignItems: 'center', paddingTop: spacing.lg, paddingHorizontal: spacing.lg },
   title: { fontFamily: fonts.bold, fontSize: 22, color: colors.textInverse },
   subtitle: { fontFamily: fonts.regular, fontSize: 14, color: 'rgba(255,255,255,0.85)', marginTop: 6 },
   qrCard: {

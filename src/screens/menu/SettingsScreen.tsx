@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Switch, Text, View, Pressable } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Switch, Text, View, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
@@ -31,14 +31,19 @@ export default function SettingsScreen() {
         <View style={styles.card}>
           <View style={styles.row}>
             <Text style={styles.label}>생체 인증 사용</Text>
-            <Switch
-              value={biometricEnabled}
-              onValueChange={setBiometric}
-              trackColor={{ true: colors.primary }}
-            />
+            {Platform.OS === 'web' ? (
+              <Text style={typography.bodySecondary}>앱에서만 가능</Text>
+            ) : (
+              <Switch
+                value={biometricEnabled}
+                onValueChange={setBiometric}
+                trackColor={{ true: colors.primary }}
+              />
+            )}
           </View>
           <View style={styles.divider} />
           <Pressable
+            accessibilityRole="button"
             style={styles.row}
             onPress={() => navigation.navigate('SetPin', { mode: 'change' })}
           >
@@ -48,7 +53,7 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.card}>
-          <Pressable style={styles.row} onPress={() => setConfirmReset(true)}>
+          <Pressable accessibilityRole="button" style={styles.row} onPress={() => setConfirmReset(true)}>
             <Text style={[styles.label, { color: colors.danger }]}>앱 초기화</Text>
             <Text style={styles.chevron}>›</Text>
           </Pressable>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
@@ -11,6 +11,7 @@ import { VerifiablePresentation } from '@/types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'VerifyConfirm'>;
 type Rt = RouteProp<RootStackParamList, 'VerifyConfirm'>;
+const web = Platform.OS === 'web';
 
 export default function VerifyConfirmScreen() {
   const navigation = useNavigation<Nav>();
@@ -78,9 +79,9 @@ export default function VerifyConfirmScreen() {
       .filter((c) => selected[c.key])
       .map((c) => c.label)
       .join(', ');
-    await addHistory(profile.verifier, privacy);
+    await addHistory(web ? `${profile.verifier} (데모)` : profile.verifier, privacy);
     setSubmitting(false);
-    if (result.success) {
+    if (result.success && navigation.isFocused()) {
       navigation.replace('VerifyComplete', {
         verifier: profile.verifier,
         purpose: profile.purpose,
@@ -96,18 +97,23 @@ export default function VerifyConfirmScreen() {
       <Header title="정보 제공 동의" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.verifierCard}>
-          <Text style={styles.verifierName}>{profile.verifier}</Text>
+          <Text style={styles.verifierName}>{profile.verifier}{web && ' (데모)'}</Text>
           <Text style={styles.purpose}>{profile.purpose}</Text>
         </View>
 
         <Text style={styles.sectionTitle}>요청 정보</Text>
-        <Text style={styles.sectionDesc}>아래 정보가 검증 기관에 제공됩니다.</Text>
+        <Text style={styles.sectionDesc}>
+          {web ? '제공을 체험할 견본 정보를 선택해 주세요.' : '아래 정보가 검증 기관에 제공됩니다.'}
+        </Text>
 
         <View style={styles.card}>
           {profile.requestedClaims.map((c) => (
             <Pressable
               key={c.key}
               style={styles.claimRow}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: selected[c.key], disabled: c.required || submitting }}
+              disabled={c.required || submitting}
               onPress={() => toggle(c.key, c.required)}
             >
               <View style={styles.claimInfo}>
@@ -122,7 +128,7 @@ export default function VerifyConfirmScreen() {
         </View>
 
         <Text style={styles.warn}>
-          ⚠️ 제공한 정보는 검증 기관의 정책에 따라 이용·보관될 수 있습니다.
+          {web ? '이용 내역은 이 브라우저에만 저장됩니다. 외부로 정보가 전송되지 않습니다.' : '⚠️ 제공한 정보는 검증 기관의 정책에 따라 이용·보관될 수 있습니다.'}
         </Text>
       </ScrollView>
 
@@ -168,6 +174,6 @@ const styles = StyleSheet.create({
   },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkMark: { color: colors.textInverse, fontWeight: '700', fontSize: 13 },
-  warn: { ...typography.caption, marginTop: spacing.lg, lineHeight: 18 },
+  warn: { ...typography.caption, color: web ? colors.textSecondary : colors.textTertiary, marginTop: spacing.lg, lineHeight: 18 },
   footer: { padding: spacing.lg },
 });

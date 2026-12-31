@@ -1,8 +1,7 @@
 import { create } from 'zustand';
-import * as SecureStore from 'expo-secure-store';
+import { clearPin, hasPin, matchesPin, savePin } from './pinStorage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const KEY_PIN = 'mobileid.pin';
 const KEY_ONBOARDED = 'mobileid.onboarded';
 const KEY_BIOMETRIC = 'mobileid.biometric';
 
@@ -23,7 +22,7 @@ interface AuthState {
   reset: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>((set) => ({
   hydrated: false,
   onboarded: false,
   hasPin: false,
@@ -31,37 +30,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   unlocked: false,
 
   async hydrate() {
-    const [onboarded, biometric] = await Promise.all([
+    const [onboarded, biometric, pinExists] = await Promise.all([
       AsyncStorage.getItem(KEY_ONBOARDED),
       AsyncStorage.getItem(KEY_BIOMETRIC),
+      hasPin().catch(() => false),
     ]);
-    let pin: string | null = null;
-    try {
-      pin = await SecureStore.getItemAsync(KEY_PIN);
-    } catch {
-      pin = null;
-    }
     set({
       hydrated: true,
       onboarded: onboarded === 'true',
-      hasPin: !!pin,
+      hasPin: pinExists,
       biometricEnabled: biometric === 'true',
     });
   },
 
   async setPin(pin: string) {
-    await SecureStore.setItemAsync(KEY_PIN, pin);
+    await savePin(pin);
     set({ hasPin: true });
   },
 
   async verifyPin(pin: string) {
-    let saved: string | null = null;
-    try {
-      saved = await SecureStore.getItemAsync(KEY_PIN);
-    } catch {
-      saved = null;
-    }
-    return saved === pin;
+    return matchesPin(pin).catch(() => false);
   },
 
   async setOnboarded() {
@@ -83,11 +71,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   async reset() {
-    try {
-      await SecureStore.deleteItemAsync(KEY_PIN);
-    } catch {
-
-    }
+    await clearPin().catch(() => {});
     await AsyncStorage.multiRemove([KEY_ONBOARDED, KEY_BIOMETRIC]);
     set({ onboarded: false, hasPin: false, biometricEnabled: false, unlocked: false });
   },

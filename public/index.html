@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#EDF1F7" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>모바일 신분증 체험판</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --app-width: 430px;
+        --app-height: 100vh;
+        --app-height: 100dvh;
+        color-scheme: light;
+        background: #edf1f7;
+        font-family: PretendardGov-Regular, system-ui, sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      main, [aria-modal="true"] {
+        width: 100%;
+        max-width: var(--app-width);
+        height: var(--app-height);
+        margin: auto;
+        overflow: hidden;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        min-height: 600px;
+        background: white;
+      }
+      .demo-label {
+        flex: none;
+        text-align: center;
+        color: #eef5ff;
+        background: #162d54;
+        font: 600 12px/26px system-ui, sans-serif;
+        letter-spacing: .02em;
+      }
+      #root { display: flex; flex: 1; min-height: 0; }
+      [aria-modal="true"] { overflow-y: auto; }
+      [role="button"]:focus-visible, [tabindex="0"]:focus-visible, input:focus-visible {
+        outline: 2px solid #246beb;
+        outline-offset: -2px;
+      }
+      @media (min-width: 540px) {
+        main { box-shadow: 0 6px 36px rgba(11, 44, 99, .10); }
+      }
+      @media (min-width: 540px) and (min-height: 740px) {
+        :root { --app-height: min(900px, 100vh - 48px); }
+        main, [aria-modal="true"] { border-radius: 24px; }
+      }
+      @media (hover: none) {
+        [data-testid="pager-arrow"] { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <noscript>체험판을 사용하려면 자바스크립트를 켜 주세요.</noscript>
+      <div id="root"></div>
+    </main>
+  </body>
+</html>

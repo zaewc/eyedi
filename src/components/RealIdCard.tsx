@@ -1,7 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, ImageBackground, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts } from '@/theme';
+import { CardPortrait, IssuerMark } from './CardArt';
+import { MobileId, vcTypeName, VcStatus, VC_STATUS_LABEL } from '@/types';
 
 function ShimmerBand({ w, h }: { w: number; h: number }) {
   const t = useRef(new Animated.Value(0)).current;
@@ -27,13 +29,11 @@ function ShimmerBand({ w, h }: { w: number; h: number }) {
     </Animated.View>
   );
 }
-import { MobileId, vcTypeName, VcStatus, VC_STATUS_LABEL } from '@/types';
 
 const logo = require('../../assets/img/logo.png');
 const mrcLogo = require('../../assets/img/cards/mrc_logo.png');
 const fingerBg = require('../../assets/img/cards/finger_bg.png');
-const mdlSeal = require('../../assets/img/cards/seal_mdl.jpg');
-const samplePhoto = require('../../assets/img/sample_img.jpg');
+const web = Platform.OS === 'web';
 
 const BG: Record<string, number> = {
   mdriverlic: require('../../assets/img/cards/bg_mdl.png'),
@@ -45,23 +45,10 @@ const BG: Record<string, number> = {
   ovkorrsdcard: require('../../assets/img/cards/bg_mep.png'),
 };
 
-const SEAL: Record<string, number> = {
-  identitycard: require('../../assets/img/cards/seal_mrc.png'),
-  rsdcard: require('../../assets/img/cards/seal_mrc.png'),
-  nationmerit: require('../../assets/img/cards/seal_mnh.png'),
-  indepatriot: require('../../assets/img/cards/seal_mnh.png'),
-  prmntrsdcard: require('../../assets/img/cards/seal_mep.png'),
-  ovkorrsdcard: require('../../assets/img/cards/seal_mep.png'),
-};
-
 const CARD_W = 355;
 const CARD_H = 217;
 const CARD_RATIO = CARD_W / CARD_H;
 const INK = '#000000';
-
-function maskRrnPost(): string {
-  return '******';
-}
 
 function issuerName(id: MobileId): string {
   const a = id as any;
@@ -77,9 +64,7 @@ function ResidentFace({ id, s, full }: { id: MobileId; s: number; full: boolean 
   const a = id as any;
   const name = (a.name as string) ?? '';
   const rrnDigits = (a.ihidNum ?? '').replace(/[^0-9]/g, '');
-  const birthPrev = rrnDigits.slice(0, 6);
-  const birthG = rrnDigits.slice(6, 7) || '';
-  const post = full ? rrnDigits.slice(6) : `${birthG}${maskRrnPost()}`;
+  const birthPrev = web ? a.birthday.slice(2).replace(/-/g, '') : rrnDigits.slice(0, 6);
   const foreign = a.foreignflag === 'Y';
 
   return (
@@ -107,7 +92,7 @@ function ResidentFace({ id, s, full }: { id: MobileId; s: number; full: boolean 
             </Text>
             <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: INK }}>-</Text>
             {full ? (
-              <Text style={{ fontFamily: fonts.semibold, fontSize: 15.4 * s, color: INK, letterSpacing: 15.4 * s * 0.07 }}>{post}</Text>
+              <Text style={{ fontFamily: fonts.semibold, fontSize: 15.4 * s, color: INK, letterSpacing: 15.4 * s * 0.07 }}>{web ? '*******' : rrnDigits.slice(6)}</Text>
             ) : (
               <GrayBox w={90 * s} h={15 * s} s={s} />
             )}
@@ -130,7 +115,7 @@ function ResidentFace({ id, s, full }: { id: MobileId; s: number; full: boolean 
         {/* 우: 사진 */}
         <View style={{ width: 105 * s, marginTop: 5 * s }}>
           <View style={{ width: 105 * s, height: 134 * s, overflow: 'hidden', borderRadius: 2 * s }}>
-            <Image source={samplePhoto} style={{ width: 105 * s, height: 134 * s }} resizeMode="cover" />
+            <CardPortrait width={105 * s} height={134 * s} />
           </View>
         </View>
       </View>
@@ -143,7 +128,7 @@ function ResidentFace({ id, s, full }: { id: MobileId; s: number; full: boolean 
             <Text style={{ fontFamily: fonts.regular, fontSize: 12.5 * s, color: INK }}>{id.vcIssuanceDate}</Text>
             <Text style={{ fontFamily: fonts.semibold, fontSize: 14.4 * s, color: INK }}>{issuerName(id)}</Text>
           </View>
-          <Image source={SEAL.identitycard} style={{ width: 40 * s, height: 40 * s }} resizeMode="contain" />
+          <IssuerMark type={id.vcType} size={40 * s} />
         </View>
       </View>
     </View>
@@ -156,7 +141,7 @@ function DriverFace({ id, s, full }: { id: MobileId; s: number; full: boolean })
   const ink = '#3F434F';
   const name = (a.name as string) ?? '';
   const rrnDigits = (a.ihidNum ?? '').replace(/[^0-9]/g, '');
-  const birthPrev = rrnDigits.slice(0, 6);
+  const birthPrev = web ? a.birthday.slice(2).replace(/-/g, '') : rrnDigits.slice(0, 6);
 
   return (
     <View style={{ flex: 1 }}>
@@ -168,7 +153,7 @@ function DriverFace({ id, s, full }: { id: MobileId; s: number; full: boolean })
           </Text>
           <View style={{ flex: 1, justifyContent: 'flex-end' }}>
             <View style={{ width: 100 * s, height: 140 * s, overflow: 'hidden', borderRadius: 2 * s }}>
-              <Image source={samplePhoto} style={{ width: 100 * s, height: 140 * s }} resizeMode="cover" />
+              <CardPortrait width={100 * s} height={140 * s} />
             </View>
           </View>
         </View>
@@ -186,7 +171,7 @@ function DriverFace({ id, s, full }: { id: MobileId; s: number; full: boolean })
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: ink }}>{birthPrev}-</Text>
               {full ? (
-                <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: ink }}>{rrnDigits.slice(6)}</Text>
+                <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: ink }}>{web ? '*******' : rrnDigits.slice(6)}</Text>
               ) : (
                 <GrayBox w={82 * s} h={15 * s} s={s} />
               )}
@@ -224,7 +209,7 @@ function DriverFace({ id, s, full }: { id: MobileId; s: number; full: boolean })
         <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
           <Text style={{ fontFamily: fonts.regular, fontSize: 9.6 * s, color: ink, marginRight: 8 * s }}>{id.vcIssuanceDate}</Text>
           <Text style={{ fontFamily: fonts.bold, fontSize: 13.4 * s, color: ink, marginRight: 6 * s }}>{issuerName(id)}</Text>
-          <Image source={mdlSeal} style={{ width: 30 * s, height: 30 * s, borderRadius: 15 * s, opacity: 0.9 }} resizeMode="contain" />
+          <IssuerMark type={id.vcType} size={30 * s} />
         </View>
       </View>
     </View>
@@ -236,8 +221,7 @@ function GenericFace({ id, s, full }: { id: MobileId; s: number; full: boolean }
   const a = id as any;
   const name = (a.name as string) ?? '';
   const rrnDigits = (a.ihidNum ?? '').replace(/[^0-9]/g, '');
-  const rrn = full ? a.ihidNum ?? '' : rrnDigits.length >= 7 ? `${rrnDigits.slice(0, 6)}-${rrnDigits.slice(6, 7)}******` : a.ihidNum ?? '';
-  const seal = SEAL[id.vcType];
+  const rrn = web ? '' : full ? a.ihidNum ?? '' : rrnDigits.length >= 7 ? `${rrnDigits.slice(0, 6)}-${rrnDigits.slice(6, 7)}******` : a.ihidNum ?? '';
   const extra: { label: string; value: string }[] = [];
   if (id.vcType === 'mdriverlic') {
     if (a.dlNo) extra.push({ label: '면허번호', value: a.dlNo });
@@ -254,7 +238,7 @@ function GenericFace({ id, s, full }: { id: MobileId; s: number; full: boolean }
       </View>
       <View style={{ flexDirection: 'row', flex: 1, alignItems: 'center', gap: 12 * s }}>
         <View style={{ width: 96 * s, height: 122 * s, overflow: 'hidden', borderRadius: 3 * s }}>
-          <Image source={samplePhoto} style={{ width: 96 * s, height: 122 * s }} resizeMode="cover" />
+          <CardPortrait width={96 * s} height={122 * s} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 20 * s, color: '#3F434F' }} numberOfLines={1}>{name}</Text>
@@ -274,7 +258,7 @@ function GenericFace({ id, s, full }: { id: MobileId; s: number; full: boolean }
             {id.vcIssuanceDate} · 유효기간 ~ {id.vcExpirationDate}
           </Text>
         </View>
-        {seal && <Image source={seal} style={{ width: 40 * s, height: 40 * s }} resizeMode="contain" />}
+        <IssuerMark type={id.vcType} size={40 * s} />
       </View>
     </View>
   );
@@ -308,26 +292,32 @@ export default function RealIdCard({ id, width, variant = 'front', shimmer = fal
       <Text style={styles.statusText}>{VC_STATUS_LABEL[id.vcStatus]}</Text>
     </View>
   ) : null;
-  const shine = shimmer ? <ShimmerBand w={width} h={height} /> : null;
 
+  const content = (
+    <>
+      {face}
+      {badge}
+    </>
+  );
   const cardStyle = [styles.card, { width, height }];
   const Card = bg ? (
     <ImageBackground source={bg} resizeMode="cover" style={cardStyle} imageStyle={styles.bgImage}>
-      {face}
-      {shine}
-      {badge}
+      {content}
     </ImageBackground>
   ) : (
     <LinearGradient colors={['#F6F8FB', '#E7ECF3']} style={cardStyle}>
-      {face}
-      {shine}
-      {badge}
+      {content}
     </LinearGradient>
   );
 
   if (onPress) {
     return (
-      <Pressable onPress={onPress} style={({ pressed }) => [pressed && { opacity: 0.96 }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={web ? `${vcTypeName(id.vcType)} 견본 크게 보기` : vcTypeName(id.vcType)}
+        onPress={onPress}
+        style={({ pressed }) => [pressed && { opacity: 0.96 }]}
+      >
         {Card}
       </Pressable>
     );
@@ -349,6 +339,20 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   bgImage: { borderRadius: 16 },
+  watermark: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ rotate: '-24deg' }],
+  },
+  sampleText: {
+    fontFamily: fonts.bold,
+    color: 'rgba(95, 30, 48, 0.58)',
+    backgroundColor: 'rgba(255, 255, 255, 0.38)',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 4,
+  },
   statusBadge: {
     position: 'absolute',
     top: 8,

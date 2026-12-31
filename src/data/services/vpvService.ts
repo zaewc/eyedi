@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { VerifyProfile, VerifiablePresentation, VerifyResult, VerifyConst } from '@/types';
 
 const delay = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
@@ -44,6 +45,15 @@ export const VpvService = {
   // 서명/암호화 data 는 mock 이며, 자체 데모 스캔용 값은 _mock 로 분리 표기.
   async createPresentationPayload(vp: VerifiablePresentation): Promise<string> {
     await delay(300);
+    if (Platform.OS === 'web') {
+      // 웹에서는 카드 종류만 전달한다. 스캔 결과는 수신 기기의 견본으로 그린다.
+      return JSON.stringify({
+        demo: true,
+        msg: VerifyConst.MSG_VP,
+        vp: { vcType: vp.vcType },
+        createdAt: vp.createdAt,
+      });
+    }
     const claims = vp.disclosedClaims;
     const privacyList = Object.keys(claims).filter((k) => k !== 'verified' && k !== 'issuer');
     const holderDid = `did:kr:mobileid:${hex(vp.vcId + vp.vcType, 24)}`;

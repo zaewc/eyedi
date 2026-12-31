@@ -18,7 +18,7 @@ export default function Header({ title, onBack, right, light }: Props) {
       <View style={styles.row}>
         <View style={styles.side}>
           {onBack && (
-            <Pressable onPress={onBack} hitSlop={12} style={styles.backBtn}>
+            <Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={onBack} hitSlop={12} style={styles.backBtn}>
               <Text style={[styles.backIcon, { color: tint }]}>‹</Text>
             </Pressable>
           )}
@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   },
   side: { width: 56, justifyContent: 'center' },
   rightSide: { alignItems: 'flex-end' },
-  backBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  backBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   backIcon: { fontSize: 34, marginTop: -4, fontWeight: '400' },
   title: { flex: 1, textAlign: 'center' },
 });

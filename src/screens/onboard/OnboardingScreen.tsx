@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Dimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '@/navigation/types';
 import { Button, Screen } from '@/components/common';
+import Pager from '@/components/Pager';
 import { colors, spacing, typography } from '@/theme';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Onboarding'>;
-
-const { width } = Dimensions.get('window');
 
 const PAGES = [
   {
@@ -34,24 +33,27 @@ export default function OnboardingScreen() {
 
   return (
     <Screen>
-      <FlatList
-        data={PAGES}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        keyExtractor={(_, i) => String(i)}
-        onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
-        renderItem={({ item }) => (
-          <View style={[styles.page, { width }]}>
+      <Pager page={page} onPageChange={setPage} label="안내">
+        {PAGES.map(item => (
+          <View key={item.title} style={styles.page}>
             <Text style={styles.icon}>{item.icon}</Text>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.desc}>{item.desc}</Text>
           </View>
-        )}
-      />
+        ))}
+      </Pager>
       <View style={styles.dots}>
         {PAGES.map((_, i) => (
-          <View key={i} style={[styles.dot, i === page && styles.dotActive]} />
+          <Pressable
+            key={i}
+            accessibilityRole="button"
+            accessibilityLabel={`${i + 1}번째 안내`}
+            accessibilityState={{ selected: i === page }}
+            onPress={() => setPage(i)}
+            style={styles.dotTarget}
+          >
+            <View style={[styles.dot, i === page && styles.dotActive]} />
+          </Pressable>
         ))}
       </View>
       <View style={styles.footer}>
@@ -66,7 +68,8 @@ const styles = StyleSheet.create({
   icon: { fontSize: 72, marginBottom: spacing.xl },
   title: { ...typography.h1, textAlign: 'center', marginBottom: spacing.md },
   desc: { ...typography.bodySecondary, textAlign: 'center' },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: spacing.lg },
+  dots: { flexDirection: 'row', justifyContent: 'center', marginBottom: spacing.sm },
+  dotTarget: { width: 32, height: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border },
   dotActive: { backgroundColor: colors.primary, width: 20 },
   footer: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },

@@ -152,7 +152,7 @@ test('카드 상세의 NFC 안내', async ({ page }) => {
   await expect(button(page, '나의 QR')).toBeVisible();
 });
 
-test('면허증과 주민등록증의 v2 문구, 글꼴, 상세 사진과 직인, 번호 마스킹', async ({ page }, info) => {
+test('면허증과 주민등록증의 사진, 직인, 상세 화면 가상 번호', async ({ page }, info) => {
   await unlock(page);
   const mask = [page.locator('[aria-label="증명사진"]')];
   for (const [title, asset, seal] of [['자동차운전면허증', 'bg_mdl', 'seal_mdl'], ['주민등록증', 'bg_mrc', 'seal_mrc']]) {
@@ -160,6 +160,7 @@ test('면허증과 주민등록증의 v2 문구, 글꼴, 상세 사진과 직인
     if (asset === 'bg_mrc') await button(page, '2번째 신분증').click();
     const front = button(page, title + ' 견본 크게 보기');
     await expect(front).toBeInViewport({ ratio: 0.95 });
+    await expect(front.getByText('0000000', { exact: true })).toHaveCount(0);
     const background = front.locator(`img[src*="${asset}"]`);
     await expect.poll(() => background.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
     const bounds = await front.boundingBox();
@@ -167,13 +168,16 @@ test('면허증과 주민등록증의 v2 문구, 글꼴, 상세 사진과 직인
     await page.screenshot({ path: info.outputPath(asset + '-front.png'), mask });
     await front.click();
     await expect(button(page, '닫기')).toBeVisible();
-    await expect(text(page, '*******')).toBeVisible();
     const detail = page.getByTestId('card-detail');
+    await expect(detail.getByText('0000000', { exact: true })).toBeVisible();
+    expect((await detail.textContent())?.replace(/\s/g, '')).toContain(
+      sample.birthday.slice(2).replace(/-/g, '') + '-0000000',
+    );
+    await expect(detail.getByText('견본 · 신분증 효력 없음')).toHaveCount(0);
     await expect(detail.getByAltText('발급기관 직인')).toHaveAttribute('src', new RegExp(seal));
     for (const label of ['증명사진', '발급기관 직인']) {
       await expect.poll(() => detail.getByAltText(label).evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     }
-    await expect(page.getByText(/\d{6}-\d{7}/)).toHaveCount(0);
     await page.screenshot({ path: info.outputPath(asset + '-detail.png'), mask });
     await button(page, '닫기').click();
   }

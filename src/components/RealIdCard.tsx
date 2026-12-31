@@ -34,6 +34,8 @@ const logo = require('../../assets/img/logo.png');
 const mrcLogo = require('../../assets/img/cards/mrc_logo.png');
 const fingerBg = require('../../assets/img/cards/finger_bg.png');
 const web = Platform.OS === 'web';
+// The web card displays a fictional suffix without bundling the native mock number.
+const webSampleSuffix = '4555414';
 
 const BG: Record<string, number> = {
   mdriverlic: require('../../assets/img/cards/bg_mdl.png'),
@@ -92,7 +94,7 @@ function ResidentFace({ id, s, full }: { id: MobileId; s: number; full: boolean 
             </Text>
             <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: INK }}>-</Text>
             {full ? (
-              <Text style={{ fontFamily: fonts.semibold, fontSize: 15.4 * s, color: INK, letterSpacing: 15.4 * s * 0.07 }}>{web ? '*******' : rrnDigits.slice(6)}</Text>
+              <Text style={{ fontFamily: fonts.semibold, fontSize: 15.4 * s, color: INK, letterSpacing: 15.4 * s * 0.07 }}>{web ? webSampleSuffix : rrnDigits.slice(6)}</Text>
             ) : (
               <GrayBox w={90 * s} h={15 * s} s={s} />
             )}
@@ -171,7 +173,7 @@ function DriverFace({ id, s, full }: { id: MobileId; s: number; full: boolean })
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: ink }}>{birthPrev}-</Text>
               {full ? (
-                <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: ink }}>{web ? '*******' : rrnDigits.slice(6)}</Text>
+                <Text style={{ fontFamily: fonts.bold, fontSize: 15.4 * s, color: ink }}>{web ? webSampleSuffix : rrnDigits.slice(6)}</Text>
               ) : (
                 <GrayBox w={82 * s} h={15 * s} s={s} />
               )}
@@ -339,20 +341,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   bgImage: { borderRadius: 16 },
-  watermark: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    transform: [{ rotate: '-24deg' }],
-  },
-  sampleText: {
-    fontFamily: fonts.bold,
-    color: 'rgba(95, 30, 48, 0.58)',
-    backgroundColor: 'rgba(255, 255, 255, 0.38)',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 4,
-  },
   statusBadge: {
     position: 'absolute',
     top: 8,

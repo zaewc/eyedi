@@ -1,4 +1,4 @@
-// Vercel용 웹 빌드. 인적사항·사진·직인이 들어가므로 Vercel 로그인 보호(All Deployments)를 끄지 않는다.
+// Vercel용 웹 빌드. 웹 파일을 만든 뒤 사진 메타데이터를 제거한다.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
